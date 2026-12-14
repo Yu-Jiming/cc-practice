@@ -1,0 +1,41 @@
+<Window x:Class="CcPractice.RequirementWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="题目要求" Height="640" Width="760"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBrush}"
+        FontFamily="{StaticResource UiFont}">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock x:Name="TxtTitle" Text="" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Border Background="#FFF0F3F4" CornerRadius="3" Padding="8,3" Margin="0,0,8,0">
+                        <TextBlock x:Name="TxtLang" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                    </Border>
+                    <Border Background="#FFF0F3F4" CornerRadius="3" Padding="8,3" Margin="0,0,8,0">
+                        <TextBlock x:Name="TxtLimit" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                    </Border>
+                    <Border Background="#FFF0F3F4" CornerRadius="3" Padding="8,3">
+                        <TextBlock x:Name="TxtChecks" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <TextBox x:Name="TxtBody" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="White"
+                     FontSize="13.5" />
+        </Border>
+
+        <Button Grid.Row="2" Content="知道了" HorizontalAlignment="Right" Width="100" Margin="0,10,0,0"
+                Style="{StaticResource PrimaryButton}" Click="BtnClose_Click" />
+    </Grid>
+</Window>

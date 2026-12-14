@@ -1,0 +1,394 @@
+<Window x:Class="CcQuestionMaker.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit"
+        Title="C/C++ 题目制作器" Height="860" Width="1280"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBrush}"
+        FontFamily="{StaticResource UiFont}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="58" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏 -->
+        <Border Grid.Row="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#FF16A085" Offset="0" />
+                    <GradientStop Color="#FF1ABC9C" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid Margin="20,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <TextBlock Text="C/C++ 题目制作器" FontSize="18" FontWeight="SemiBold" Foreground="White" />
+                    <Border Background="#33FFFFFF" CornerRadius="3" Padding="7,2" Margin="12,0,0,0">
+                        <TextBlock Text="出题端" FontSize="12" Foreground="White" />
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Button Content="新建" Style="{StaticResource GhostButton}" Margin="0,0,8,0" Click="BtnNew_Click" />
+                    <Button Content="打开题目" Style="{StaticResource GhostButton}" Margin="0,0,8,0" Click="BtnOpen_Click" />
+                    <Button Content="保存题目" Style="{StaticResource GhostButton}" Margin="0,0,8,0" Click="BtnSave_Click" />
+                    <Button Content="打包题库" Style="{StaticResource GhostButton}" Margin="0,0,8,0" Click="BtnMakeBank_Click" />
+                    <Button Content="导入解题记录" Style="{StaticResource GhostButton}" Click="BtnImportSolution_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 主体 -->
+        <Grid Grid.Row="1" Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="272" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左栏：概览与生成 -->
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="题目概览" Style="{StaticResource SectionTitle}" />
+                        <Border Background="#FFF8F9FA" CornerRadius="4" Padding="12" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtSummaryTitle" Text="未命名题目" FontSize="15" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <Grid Margin="0,2">
+                                    <TextBlock Text="语言" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="TxtSummaryLang" Text="C" HorizontalAlignment="Right" FontSize="12" />
+                                </Grid>
+                                <Grid Margin="0,2">
+                                    <TextBlock Text="测试用例" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="TxtSummaryCases" Text="0" HorizontalAlignment="Right" FontSize="12" />
+                                </Grid>
+                                <Grid Margin="0,2">
+                                    <TextBlock Text="函数探针" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="TxtSummaryProbes" Text="0" HorizontalAlignment="Right" FontSize="12" />
+                                </Grid>
+                                <Grid Margin="0,2">
+                                    <TextBlock Text="静态规则" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="TxtSummaryRules" Text="0" HorizontalAlignment="Right" FontSize="12" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="题目文件说明" Style="{StaticResource SectionTitle}" />
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                   LineHeight="20" Margin="0,0,0,12">
+                            生成的题目文件为二进制格式，题面、用例、检查点全部经过字节变换，
+                            用文本或十六进制工具打开看不到可读内容。作答人只能通过本套件的练习端打开。
+                        </TextBlock>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2">
+                        <Button Content="生成题目文件" Style="{StaticResource PrimaryButton}" Height="42"
+                                FontSize="15" FontWeight="SemiBold" Click="BtnGenerate_Click" />
+                        <Button Content="试跑本题（用起始代码自检）" Margin="0,10,0,0"
+                                Click="BtnSelfTest_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 右侧：编辑区 -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                <TabControl x:Name="MainTabs" BorderThickness="0" Background="Transparent" Margin="6">
+                    <!-- 基本信息 -->
+                    <TabItem Header="基本信息">
+                        <Grid Margin="10,12,10,10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="题目名称" Style="{StaticResource LabelText}" />
+                                    <TextBox x:Name="TxtTitle" Height="32" TextChanged="TxtTitle_TextChanged" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="语言" Style="{StaticResource LabelText}" />
+                                    <ComboBox x:Name="CmbLanguage" SelectionChanged="CmbLanguage_SelectionChanged">
+                                        <ComboBoxItem Content="C" IsSelected="True" />
+                                        <ComboBoxItem Content="C++" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="时限 (毫秒)" Style="{StaticResource LabelText}" />
+                                    <TextBox x:Name="TxtTimeLimit" Height="32" Text="2000" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock Text="内存上限 (MB)" Style="{StaticResource LabelText}" />
+                                    <TextBox x:Name="TxtMemoryLimit" Height="32" Text="256" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid Grid.Column="0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="题目要求（作答人在练习端看到的内容）"
+                                               Style="{StaticResource LabelText}" />
+                                    <TextBox Grid.Row="1" x:Name="TxtDescription" AcceptsReturn="True"
+                                             TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                             VerticalScrollBarVisibility="Auto" FontSize="13" />
+                                </Grid>
+                                <Grid Grid.Column="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="起始代码（打开题目时预填的代码）"
+                                               Style="{StaticResource LabelText}" />
+                                    <avalonedit:TextEditor Grid.Row="1" x:Name="TxtStarter"
+                                                           FontFamily="{StaticResource CodeFont}" FontSize="13"
+                                                           ShowLineNumbers="True"
+                                                           VerticalScrollBarVisibility="Auto"
+                                                           HorizontalScrollBarVisibility="Auto" />
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 测试用例 -->
+                    <TabItem Header="测试用例">
+                        <Grid Margin="10,12,10,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="用例列表" Style="{StaticResource LabelText}" />
+                                <ListBox Grid.Row="1" x:Name="LstCases" SelectionChanged="LstCases_SelectionChanged"
+                                         BorderBrush="{StaticResource LineBrush}" FontSize="13" />
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="添加用例" Click="BtnAddCase_Click" Margin="0,0,8,0" />
+                                    <Button Content="删除" Style="{StaticResource DangerButton}" Click="BtnDelCase_Click" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Column="2" x:Name="CaseEditor">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="用例名称" Style="{StaticResource LabelText}" />
+                                        <TextBox x:Name="TxtCaseName" Height="32" TextChanged="CaseField_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="比对方式" Style="{StaticResource LabelText}" />
+                                        <ComboBox x:Name="CmbCaseMode" SelectionChanged="CaseField_Changed">
+                                            <ComboBoxItem Content="忽略行尾空白" IsSelected="True" />
+                                            <ComboBoxItem Content="完全一致" />
+                                            <ComboBoxItem Content="忽略所有空白" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
+                                        <CheckBox x:Name="ChkIgnoreCase" Content="忽略大小写" Margin="0,0,0,8"
+                                                  Checked="CaseField_Changed" Unchecked="CaseField_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6" VerticalAlignment="Bottom">
+                                        <CheckBox x:Name="ChkUnordered" Content="多行不计顺序" Margin="0,0,0,8"
+                                                  Checked="CaseField_Changed" Unchecked="CaseField_Changed" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Grid.Row="1" Text="标准输入（每行一条，程序从键盘读到的内容）"
+                                           Style="{StaticResource LabelText}" />
+                                <TextBox Grid.Row="2" x:Name="TxtCaseInput" AcceptsReturn="True"
+                                         FontFamily="{StaticResource CodeFont}" VerticalContentAlignment="Top"
+                                         VerticalScrollBarVisibility="Auto" TextChanged="CaseField_Changed" />
+
+                                <TextBlock Grid.Row="3" Text="期望输出（程序应当打印的内容）"
+                                           Style="{StaticResource LabelText}" Margin="0,10,0,4" />
+                                <TextBox Grid.Row="4" x:Name="TxtCaseExpected" AcceptsReturn="True"
+                                         FontFamily="{StaticResource CodeFont}" VerticalContentAlignment="Top"
+                                         VerticalScrollBarVisibility="Auto" TextChanged="CaseField_Changed" />
+                            </Grid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 函数探针 -->
+                    <TabItem Header="函数探针">
+                        <Grid Margin="10,12,10,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="探针列表" Style="{StaticResource LabelText}" />
+                                <ListBox Grid.Row="1" x:Name="LstProbes" SelectionChanged="LstProbes_SelectionChanged"
+                                         BorderBrush="{StaticResource LineBrush}" FontSize="13" />
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="添加探针" Click="BtnAddProbe_Click" Margin="0,0,8,0" />
+                                    <Button Content="删除" Style="{StaticResource DangerButton}" Click="BtnDelProbe_Click" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Column="2" x:Name="ProbeEditor">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" TextWrapping="Wrap" FontSize="12"
+                                           Foreground="{StaticResource MutedBrush}" LineHeight="20" Margin="0,0,0,10">
+                                    探针会与作答人的代码直接链接，调用题目要求的函数。函数未定义或签名不符会链接失败，
+                                    函数存在但行为不对会返回非零值。函数体返回 0 表示通过。
+                                </TextBlock>
+
+                                <Grid Grid.Row="1" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="160" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="探针名称" Style="{StaticResource LabelText}" />
+                                        <TextBox x:Name="TxtProbeName" Height="32" TextChanged="ProbeField_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="函数原型声明" Style="{StaticResource LabelText}" />
+                                        <TextBox x:Name="TxtProbeSignature" Height="32"
+                                                 FontFamily="{StaticResource CodeFont}"
+                                                 TextChanged="ProbeField_Changed" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Grid.Row="2" Text="检验代码（写在 main 函数体里，可整段改写）"
+                                           Style="{StaticResource LabelText}" />
+                                <avalonedit:TextEditor Grid.Row="3" x:Name="TxtProbeBody"
+                                                       FontFamily="{StaticResource CodeFont}" FontSize="13"
+                                                       ShowLineNumbers="True"
+                                                       VerticalScrollBarVisibility="Auto"
+                                                       HorizontalScrollBarVisibility="Auto" />
+                                <Button Grid.Row="4" Content="插入示例代码" HorizontalAlignment="Left"
+                                        Margin="0,8,0,0" Click="BtnProbeSample_Click" />
+                            </Grid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 静态规则 -->
+                    <TabItem Header="静态规则">
+                        <Grid Margin="10,12,10,10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" TextWrapping="Wrap" FontSize="12"
+                                       Foreground="{StaticResource MutedBrush}" LineHeight="20" Margin="0,0,0,10">
+                                静态规则只检查源码文本，用来约束写法（例如必须用递归、禁止引入某头文件）。
+                                它挡不住宏展开之类的技巧，定位是教学提醒，不是严格防线。
+                            </TextBlock>
+
+                            <DataGrid Grid.Row="1" x:Name="GridRules" IsReadOnly="True"
+                                      SelectionMode="Single">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="类型" Binding="{Binding KindText}" Width="110" />
+                                    <DataGridTextColumn Header="值" Binding="{Binding Value}" Width="*" />
+                                    <DataGridTextColumn Header="说明" Binding="{Binding Note}" Width="200" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <Grid Grid.Row="2" Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0" x:Name="CmbRuleKind">
+                                    <ComboBoxItem Content="必须包含" IsSelected="True" />
+                                    <ComboBoxItem Content="禁止出现" />
+                                    <ComboBoxItem Content="禁用头文件" />
+                                    <ComboBoxItem Content="行数上限" />
+                                    <ComboBoxItem Content="行数下限" />
+                                </ComboBox>
+                                <TextBox Grid.Column="2" x:Name="TxtRuleValue" Height="30" />
+                                <TextBox Grid.Column="4" x:Name="TxtRuleNote" Height="30" />
+                                <Button Grid.Column="6" Content="添加" Click="BtnAddRule_Click" />
+                                <Button Grid.Column="8" Content="删除选中" Style="{StaticResource DangerButton}"
+                                        Click="BtnDelRule_Click" />
+                            </Grid>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+
+        <!-- 状态栏 -->
+        <Border Grid.Row="2" Background="#FFE8ECEC" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="14,0">
+                <TextBlock x:Name="TxtStatus" Text="就绪" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="TxtFilePath" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

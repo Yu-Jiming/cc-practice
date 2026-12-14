@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>CcPractice</AssemblyName>
+    <RootNamespace>CcPractice</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>C/C++ 代码练习</Product>
+    <AssemblyTitle>C/C++ 代码练习</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\CCShared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\CCShared\UI\*.cs" Link="SharedUI\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+  </ItemGroup>
+
+</Project>
